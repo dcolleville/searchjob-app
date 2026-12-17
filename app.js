@@ -79,7 +79,7 @@ function fillForm() {
   $('m-t').value = cfg.money.tjm_target; $('m-f').value = cfg.money.tjm_floor; $('m-c').value = cfg.money.cdi_min_gross_k; $('m-k').checked = cfg.money.keep_if_unknown;
   $('s-min').value = cfg.scoring.min_score_to_apply; $('s-sat').value = cfg.scoring.skill_saturation_pct; $('a-age').value = cfg.max_age_days;
   const S = cfg.sources;
-  $('so-ft').checked = S.francetravail.enabled; $('so-rss').checked = S.rss.enabled; $('so-rss-u').value = S.rss.urls.join('\n');
+  $('so-ft').checked = S.francetravail.enabled; $('so-az').checked = !!(S.adzuna && S.adzuna.enabled); $('so-rss').checked = S.rss.enabled; $('so-rss-u').value = S.rss.urls.join('\n');
   $('so-ld').checked = S.jsonld_pages.enabled; $('so-ld-u').value = S.jsonld_pages.urls.join('\n');
   $('skills').innerHTML = ''; cfg.skills.forEach(addSkill);
 }
@@ -96,7 +96,7 @@ function readForm() {
   c.contracts = ['cdi', 'freelance', 'cdd'].filter(k => $('k-' + k).checked);
   Object.assign(c.money, {tjm_target: n('m-t'), tjm_floor: n('m-f'), cdi_min_gross_k: n('m-c'), keep_if_unknown: $('m-k').checked});
   c.scoring.min_score_to_apply = n('s-min'); c.scoring.skill_saturation_pct = n('s-sat'); c.max_age_days = n('a-age');
-  c.sources.francetravail.enabled = $('so-ft').checked; c.sources.rss = {enabled: $('so-rss').checked, urls: L($('so-rss-u').value)};
+  c.sources.francetravail.enabled = $('so-ft').checked; c.sources.adzuna = {enabled: $('so-az').checked, pages: (c.sources.adzuna || {}).pages || 2}; c.sources.rss = {enabled: $('so-rss').checked, urls: L($('so-rss-u').value)};
   c.sources.jsonld_pages = {enabled: $('so-ld').checked, urls: L($('so-ld-u').value)};
   c.skills = [...document.querySelectorAll('#skills .sk')].map(r => { const i = r.querySelectorAll('input'); return {name: i[0].value.trim(), weight: Math.min(3, Math.max(1, +i[1].value || 1)), aliases: i[2].value.split(',').map(x => x.trim()).filter(Boolean)}; }).filter(s => s.name);
   return c;
