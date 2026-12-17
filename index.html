@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2f5d8a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<title>JobWatch</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--tx:#1d2733;--mut:#6b7785;--ac:#2f5d8a;--ok:#1f8a4c;--warn:#b7791f;--bad:#c0392b;--bd:#dde3ea}
+@media(prefers-color-scheme:dark){:root{--bg:#12171d;--card:#1b232c;--tx:#e6ebf0;--mut:#93a0ad;--ac:#6fa8dc;--bd:#2b3640}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--ac);color:#fff;padding:10px 14px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;flex:1}
+nav{display:flex;gap:4px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:46px;z-index:4;overflow-x:auto}
+nav button{flex:1;padding:11px 8px;border:0;background:none;color:var(--mut);font-size:14px;border-bottom:3px solid transparent;white-space:nowrap}
+nav button.on{color:var(--ac);border-color:var(--ac);font-weight:600}
+main{max-width:860px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.score{font-weight:700;border-radius:8px;padding:3px 9px;color:#fff;background:var(--ok)}
+.score.mid{background:var(--warn)}.score.low{background:var(--mut)}
+.tag{font-size:12px;border:1px solid var(--bd);border-radius:20px;padding:1px 8px;color:var(--mut)}
+.tag.sk{color:var(--ok);border-color:var(--ok)}.tag.fl{color:var(--warn);border-color:var(--warn)}
+h3{margin:0 0 4px;font-size:16px}.mut{color:var(--mut);font-size:13px}
+button.b,a.b{border:1px solid var(--ac);background:none;color:var(--ac);border-radius:8px;padding:7px 12px;font-size:14px;text-decoration:none;cursor:pointer}
+button.b.p{background:var(--ac);color:#fff}button.b.d{border-color:var(--bad);color:var(--bad)}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+input,textarea,select{width:100%;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+input[type=checkbox]{width:auto}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sk{display:grid;grid-template-columns:2fr 60px 3fr 32px;gap:6px;margin-bottom:6px}
+.hide{display:none}.toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:9}
+@media(max-width:560px){.g2,.g3{grid-template-columns:1fr}.sk{grid-template-columns:1fr 60px 32px}.sk input:nth-child(3){grid-column:1/-1;order:5}}
+</style>
+</head>
+<body>
+<header><h1>🔎 JobWatch</h1><span id="upd" class="mut" style="color:#dbe7f3"></span><button class="b" style="color:#fff;border-color:#fff" onclick="refresh()">↻</button></header>
+<nav id="nav">
+  <button data-t="offers" class="on">Offres</button>
+  <button data-t="crit">Critères</button>
+  <button data-t="set">Connexion</button>
+</nav>
+<main>
+<section id="t-offers">
+  <div class="row" style="margin-bottom:10px">
+    <select id="f-view" onchange="renderOffers()" style="flex:1"><option value="apply">À postuler</option><option value="fav">Favoris</option><option value="done">Postulées</option><option value="all">Toutes les retenues</option><option value="ign">Ignorées</option></select>
+    <select id="f-mode" onchange="renderOffers()" style="flex:1"><option value="">Tous modes</option><option value="remote">Full remote</option><option value="hybrid">Hybride</option><option value="onsite">Présentiel</option></select>
+  </div>
+  <div id="stats" class="mut" style="margin-bottom:8px"></div>
+  <div id="list"></div>
+</section>
+
+<section id="t-crit" class="hide">
+  <div class="card"><b>Poste</b>
+    <label>Intitulés acceptés (un par ligne)</label><textarea id="c-inc" rows="6"></textarea>
+    <label>Mots à exclure dans le titre (un par ligne)</label><textarea id="c-exc" rows="3"></textarea>
+    <label>Recherches envoyées aux sites (une par ligne)</label><textarea id="c-q" rows="4"></textarea>
+  </div>
+  <div class="card"><b>Localisation</b>
+    <div class="g2"><div><label>Ville de référence</label><input id="l-name"></div><div><label>Code postal</label><input id="l-cp"></div></div>
+    <div class="g2"><div><label>Latitude</label><input id="l-lat" type="number" step="any"></div><div><label>Longitude</label><input id="l-lon" type="number" step="any"></div></div>
+    <div class="g3"><div><label>Présentiel : rayon (km)</label><input id="l-on" type="number"></div><div><label>Hybride : rayon (km)</label><input id="l-hy" type="number"></div><div><label>Full remote : rayon (km)</label><input id="l-re" type="number"></div></div>
+    <label>Jours de télétravail minimum en hybride</label><input id="l-days" type="number">
+    <label>Ordre de préférence</label>
+    <select id="l-pref"><option value="remote,hybrid,onsite">Remote › Hybride › Présentiel</option><option value="hybrid,remote,onsite">Hybride › Remote › Présentiel</option><option value="onsite,hybrid,remote">Présentiel › Hybride › Remote</option></select>
+  </div>
+  <div class="card"><b>Contrat et rémunération</b>
+    <div class="row" style="margin-top:8px"><label style="margin:0"><input type="checkbox" id="k-cdi"> CDI</label><label style="margin:0"><input type="checkbox" id="k-freelance"> Freelance / portage</label><label style="margin:0"><input type="checkbox" id="k-cdd"> CDD / intérim</label></div>
+    <div class="g3"><div><label>TJM objectif (€)</label><input id="m-t" type="number"></div><div><label>TJM plancher (€)</label><input id="m-f" type="number"></div><div><label>CDI brut min (k€, 0 = ignoré)</label><input id="m-c" type="number"></div></div>
+    <label style="margin-top:10px"><input type="checkbox" id="m-k"> Garder les offres sans rémunération affichée</label>
+  </div>
+  <div class="card"><b>Compétences (issues du CV)</b><div class="mut">Poids : 1 (secondaire) à 3 (cœur de métier). Alias : autres façons de l'écrire, séparés par des virgules.</div>
+    <div id="skills" style="margin-top:8px"></div><button class="b" onclick="addSkill()">+ Compétence</button>
+  </div>
+  <div class="card"><b>Scoring</b>
+    <div class="g2"><div><label>Score minimum pour « À postuler » (0-100)</label><input id="s-min" type="number"></div><div><label>Couverture compétences = 100 % (%)</label><input id="s-sat" type="number"></div></div>
+    <label>Ancienneté maximale des offres (jours)</label><input id="a-age" type="number">
+  </div>
+  <div class="card"><b>Sources</b>
+    <label><input type="checkbox" id="so-ft"> France Travail (API officielle)</label>
+    <label><input type="checkbox" id="so-rss"> Flux RSS</label><textarea id="so-rss-u" rows="2" placeholder="Une URL par ligne"></textarea>
+    <label><input type="checkbox" id="so-ld"> Pages avec données JobPosting (schema.org)</label><textarea id="so-ld-u" rows="2" placeholder="Une URL par ligne"></textarea>
+  </div>
+  <div class="row"><button class="b p" onclick="saveCfg(true)">Enregistrer et relancer la collecte</button><button class="b" onclick="saveCfg(false)">Enregistrer seulement</button></div>
+</section>
+
+<section id="t-set" class="hide">
+  <div class="card"><b>Connexion au dépôt GitHub</b>
+    <div class="mut">Stockée uniquement dans ce navigateur. À faire une fois par appareil.</div>
+    <label>Dépôt de données (propriétaire/nom)</label><input id="g-repo" placeholder="dcolleville/jobwatch-data">
+    <label>Jeton d'accès (fine-grained, accès à ce seul dépôt : Contents + Actions en lecture/écriture)</label><input id="g-tok" type="password" autocomplete="off">
+    <div class="row" style="margin-top:12px"><button class="b p" onclick="saveConn()">Se connecter</button><button class="b d" onclick="resetConn()">Oublier</button></div>
+  </div>
+</section>
+</main>
+<div id="toast" class="toast hide"></div>
+<script src="app.js"></script>
+</body>
+</html>
