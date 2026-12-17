@@ -71,7 +71,7 @@ async function mark(id, s) {
 const L = s => s.split('\n').map(x => x.trim()).filter(Boolean);
 function fillForm() {
   if (!cfg) return;
-  $('c-inc').value = cfg.titles_include.join('\n'); $('c-exc').value = cfg.titles_exclude.join('\n'); $('c-q').value = cfg.search_queries.join('\n');
+  $('c-inc').value = cfg.titles_include.join('\n'); $('c-exc').value = cfg.titles_exclude.join('\n'); $('c-q').value = cfg.search_queries.join('\n'); $('c-sq').value = (cfg.skill_queries || []).join('\n'); $('c-av').value = (cfg.titles_avoid || []).join('\n'); $('c-min').value = cfg.min_skills_matched ?? 0; $('c-tr').checked = !!cfg.title_required;
   const l = cfg.location;
   $('l-name').value = l.home_name; $('l-cp').value = l.home_postcode; $('l-lat').value = l.home_lat; $('l-lon').value = l.home_lon;
   $('l-on').value = l.onsite_km; $('l-hy').value = l.hybrid_km; $('l-re').value = l.remote_km; $('l-days').value = l.hybrid_min_remote_days; $('l-pref').value = l.mode_preference.join(',');
@@ -91,7 +91,7 @@ function addSkill(s) {
 }
 function readForm() {
   const c = JSON.parse(JSON.stringify(cfg)), n = id => +$(id).value;
-  c.titles_include = L($('c-inc').value); c.titles_exclude = L($('c-exc').value); c.search_queries = L($('c-q').value);
+  c.titles_include = L($('c-inc').value); c.titles_exclude = L($('c-exc').value); c.search_queries = L($('c-q').value); c.skill_queries = L($('c-sq').value); c.titles_avoid = L($('c-av').value); c.min_skills_matched = n('c-min'); c.title_required = $('c-tr').checked;
   Object.assign(c.location, {home_name: $('l-name').value, home_postcode: $('l-cp').value, home_lat: n('l-lat'), home_lon: n('l-lon'), onsite_km: n('l-on'), hybrid_km: n('l-hy'), remote_km: n('l-re'), hybrid_min_remote_days: n('l-days'), mode_preference: $('l-pref').value.split(',')});
   c.contracts = ['cdi', 'freelance', 'cdd'].filter(k => $('k-' + k).checked);
   Object.assign(c.money, {tjm_target: n('m-t'), tjm_floor: n('m-f'), cdi_min_gross_k: n('m-c'), keep_if_unknown: $('m-k').checked});

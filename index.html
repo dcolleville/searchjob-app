@@ -55,7 +55,11 @@ input[type=checkbox]{width:auto}.g2{display:grid;grid-template-columns:1fr 1fr;g
   <div class="card"><b>Poste</b>
     <label>Intitulés acceptés (un par ligne)</label><textarea id="c-inc" rows="6"></textarea>
     <label>Mots à exclure dans le titre (un par ligne)</label><textarea id="c-exc" rows="3"></textarea>
-    <label>Recherches envoyées aux sites (une par ligne)</label><textarea id="c-q" rows="4"></textarea>
+    <label>Recherches par intitulé envoyées aux sites (une par ligne)</label><textarea id="c-q" rows="4"></textarea>
+    <label>Recherches par compétences (une par ligne, mots clés groupés)</label><textarea id="c-sq" rows="6"></textarea>
+    <label>Métiers à écarter dans le titre (un par ligne)</label><textarea id="c-av" rows="3"></textarea>
+    <div class="g2"><div><label>Compétences minimum trouvées dans l'offre</label><input id="c-min" type="number"></div>
+    <div><label style="margin-top:28px"><input type="checkbox" id="c-tr"> Intitulé obligatoire (sinon : simple bonus)</label></div></div>
   </div>
   <div class="card"><b>Localisation</b>
     <div class="g2"><div><label>Ville de référence</label><input id="l-name"></div><div><label>Code postal</label><input id="l-cp"></div></div>
